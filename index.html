@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>함수 마스터</title>
+  <style>
+    :root {
+      --ink: #18253e;
+      --yellow: #ffd53d;
+      --yellow-deep: #f5b929;
+      --coral: #ff7d6d;
+      --blue: #64b8ff;
+      --mint: #69d9bb;
+      --paper: #fffefa;
+      --grid: rgba(68, 123, 174, .13);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Noto Sans KR", system-ui, sans-serif;
+      background-color: var(--paper);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(1px); opacity: .55; }
+    body::before { width: 300px; height: 300px; background: #d7f4ff; top: -100px; left: -90px; }
+    body::after { width: 260px; height: 260px; background: #fff0ae; right: -70px; bottom: -80px; }
+
+    .app { width: min(1100px, calc(100% - 40px)); margin: auto; min-height: 100vh; padding: 28px 0 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; animation: drop-in .7s ease both; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: -.04em; }
+    .logo-mark { display: grid; place-items: center; width: 42px; height: 42px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 13px 9px 14px 8px; transform: rotate(-6deg); box-shadow: 4px 4px 0 var(--ink); font-size: 21px; }
+    .logo span { font-size: 18px; }
+    .badge { padding: 9px 14px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 800; box-shadow: 3px 3px 0 rgba(24, 37, 62, .15); }
+
+    .hero { position: relative; display: grid; place-items: center; text-align: center; min-height: 550px; padding: 70px 0 55px; }
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow { display: inline-block; margin-bottom: 16px; padding: 8px 15px; background: var(--coral); color: #fff; border: 2px solid var(--ink); border-radius: 12px 16px 10px 15px; font-weight: 900; font-size: 13px; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--ink); }
+    h1 { margin: 0; color: var(--yellow); font-size: clamp(56px, 11vw, 122px); line-height: .88; letter-spacing: -.09em; -webkit-text-stroke: 3px var(--ink); text-shadow: 8px 8px 0 var(--ink); transform: rotate(-2deg); animation: bob 3s ease-in-out infinite; }
+    .subtitle { max-width: 520px; margin: 27px auto 31px; font-size: clamp(15px, 2vw, 19px); line-height: 1.6; font-weight: 700; }
+    .start-button { position: relative; border: 3px solid var(--ink); border-radius: 18px 14px 21px 15px; padding: 17px 37px; background: var(--yellow); color: var(--ink); font: 900 20px inherit; cursor: pointer; box-shadow: 6px 6px 0 var(--ink); transition: transform .15s, box-shadow .15s, background .15s; }
+    .start-button::after { content: "✦"; position: absolute; top: -22px; right: -17px; color: var(--coral); font-size: 26px; animation: spin 4s linear infinite; }
+    .start-button:hover { transform: translate(2px, 2px) rotate(-1deg); box-shadow: 4px 4px 0 var(--ink); background: #ffe16e; }
+    .start-button:active { transform: translate(6px, 6px); box-shadow: none; }
+
+    .doodle { position: absolute; font-weight: 900; font-size: 40px; animation: float 4s ease-in-out infinite; }
+    .doodle.one { left: 8%; top: 25%; color: var(--blue); transform: rotate(-14deg); }
+    .doodle.two { right: 11%; top: 19%; color: var(--coral); animation-delay: -1s; transform: rotate(13deg); }
+    .doodle.three { left: 16%; bottom: 17%; color: var(--mint); animation-delay: -2s; transform: rotate(9deg); }
+    .doodle.four { right: 15%; bottom: 14%; color: var(--yellow-deep); animation-delay: -3s; transform: rotate(-8deg); }
+
+    .stages { display: none; padding: 20px 0 0; animation: rise-in .5s ease both; }
+    .stages.visible { display: block; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .section-heading h2 { margin: 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.06em; }
+    .section-heading p { margin: 0; font-weight: 800; color: #52617a; }
+    .stage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+    .stage { min-height: 205px; padding: 19px 16px; border: 3px solid var(--ink); border-radius: 21px 16px 24px 14px; background: #fff; cursor: pointer; text-align: left; box-shadow: 5px 5px 0 var(--ink); transition: transform .2s, box-shadow .2s; }
+    .stage:nth-child(2) { transform: rotate(1deg); background: #eaf7ff; }
+    .stage:nth-child(3) { transform: rotate(-1deg); background: #fff9d9; }
+    .stage:nth-child(4) { transform: rotate(1deg); background: #fff0ee; }
+    .stage:nth-child(5) { transform: rotate(-1deg); background: #eafff8; }
+    .stage:hover, .stage:focus-visible { transform: translateY(-7px) rotate(0deg); box-shadow: 5px 12px 0 var(--ink); outline: none; }
+    .stage-number { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 25px; border: 2px solid var(--ink); border-radius: 13px; background: var(--yellow); font-size: 20px; font-weight: 900; }
+    .stage:nth-child(2) .stage-number { background: var(--blue); }
+    .stage:nth-child(3) .stage-number { background: var(--yellow-deep); }
+    .stage:nth-child(4) .stage-number { background: var(--coral); color: white; }
+    .stage:nth-child(5) .stage-number { background: var(--mint); }
+    .stage:nth-child(6) { background: #fff4c9; }
+    .stage:nth-child(6) .stage-number { background: #ffd53d; }
+    .stage:nth-child(7) { background: #f0e9ff; }
+    .stage:nth-child(7) .stage-number { background: #a98aff; color: #fff; }
+    .stage:nth-child(8) { background: #ffe9d9; }
+    .stage:nth-child(8) .stage-number { background: #ff9e62; color: #fff; }
+    .stage h3 { margin: 0 0 6px; font-size: 19px; }
+    .stage p { margin: 0; color: #52617a; font-size: 13px; font-weight: 700; line-height: 1.45; }
+    .tip { margin: 33px auto 0; width: fit-content; padding: 12px 18px; border: 2px dashed var(--ink); border-radius: 12px; background: rgba(255,255,255,.75); font-size: 13px; font-weight: 800; }
+    .tip::before { content: "💡 "; }
+
+    .play-screen { display: none; padding: 48px 0 20px; animation: rise-in .5s ease both; }
+    .play-screen.visible { display: block; }
+    .play-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .back-button { border: 2px solid var(--ink); border-radius: 999px; background: #fff; padding: 9px 14px; color: var(--ink); cursor: pointer; font: 800 13px inherit; }
+    .progress-wrap { display: flex; align-items: center; gap: 11px; font-weight: 900; }
+    .progress { width: min(290px, 35vw); height: 13px; padding: 2px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; }
+    .progress-bar { width: 10%; height: 100%; border-radius: 99px; background: var(--mint); transition: width .3s ease; }
+    .mission { display: grid; grid-template-columns: minmax(250px, .8fr) minmax(430px, 1.2fr); gap: 24px; align-items: stretch; }
+    .lesson-card, .board-card { border: 3px solid var(--ink); border-radius: 24px 18px 27px 17px; background: rgba(255,255,255,.92); box-shadow: 6px 6px 0 var(--ink); }
+    .lesson-card { padding: 28px; }
+    .lesson-card h2 { margin: 0 0 9px; font-size: 29px; letter-spacing: -.06em; }
+    .lesson-card .level-label { color: #52617a; font-size: 13px; font-weight: 900; }
+    .question { margin: 25px 0 14px; font-size: 21px; font-weight: 900; line-height: 1.45; }
+    .formula { display: inline-block; margin: 4px 0 18px; padding: 10px 15px; border-radius: 12px; background: var(--yellow); border: 2px solid var(--ink); font: 900 21px Georgia, serif; }
+    .hint { margin: 0; padding: 15px; border-radius: 14px; background: #eaf7ff; font-size: 14px; line-height: 1.6; font-weight: 700; }
+    .feedback { min-height: 28px; margin: 18px 0 0; font-weight: 900; }
+    .feedback.good { color: #15946d; }
+    .feedback.bad { color: #ed604e; }
+    .next-button { display: none; margin-top: 12px; border: 2px solid var(--ink); border-radius: 12px; padding: 11px 15px; background: var(--mint); color: var(--ink); cursor: pointer; font: 900 14px inherit; }
+    .next-button.visible { display: inline-block; }
+    .board-card { padding: 24px; }
+    .board-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 900; }
+    .board-title span { color: #52617a; font-size: 12px; }
+    #stage2Play .board-title span:last-child { color: var(--ink); font-size: 17px; font-weight: 900; }
+    .help-actions { display: flex; gap: 9px; margin-top: 12px; }
+    .help-button { border: 2px solid var(--ink); border-radius: 11px; padding: 9px 13px; cursor: pointer; font: 900 13px inherit; }
+    .hint-button { background: #fff1a7; }
+    .skip-button { background: #fff; }
+    .help-button:hover { transform: translateY(-2px); }
+    .help-button:disabled { cursor: not-allowed; opacity: .45; }
+    .review-note { display: none; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff1a7; font-size: 13px; font-weight: 800; line-height: 1.5; }
+    .review-note.visible { display: block; }
+    .coordinate-board { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; max-width: 520px; margin: auto; border: 2px solid var(--ink); background: #fafdff; overflow: hidden; }
+    .point { position: relative; border: 0; border-right: 1px solid rgba(68,123,174,.22); border-bottom: 1px solid rgba(68,123,174,.22); background: transparent; cursor: pointer; transition: background .15s, transform .15s; }
+    .point:hover { z-index: 1; background: #fff1a7; transform: scale(1.05); }
+    .point::after { content: ""; position: absolute; width: 5px; height: 5px; left: 50%; top: 50%; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); opacity: .8; }
+    .point.axis-x::after { width: 7px; height: 2px; border-radius: 0; }
+    .point.axis-y::after { width: 2px; height: 7px; border-radius: 0; }
+    .point.gem-found { background: #d9fff1; animation: gem-pop .5s ease both; }
+    .point.gem-found::before { content: "💎"; position: absolute; z-index: 2; left: 50%; top: 50%; font-size: clamp(19px, 4vw, 28px); transform: translate(-50%, -50%); }
+    .board-legend { margin: 14px 0 0; text-align: center; color: #52617a; font-size: 12px; font-weight: 800; }
+    .completion { display: none; margin-top: 25px; padding: 25px; border: 3px solid var(--ink); border-radius: 18px; background: var(--yellow); text-align: center; box-shadow: 5px 5px 0 var(--ink); }
+    .completion.visible { display: block; }
+    .completion h2 { margin: 0 0 6px; }
+    .formula-input { display: flex; gap: 9px; margin-top: 22px; }
+    .formula-input input { min-width: 0; flex: 1; border: 2px solid var(--ink); border-radius: 12px; padding: 12px; color: var(--ink); background: #fff; font: 700 16px inherit; }
+    .formula-input input:focus { outline: 3px solid rgba(100,184,255,.45); }
+    .draw-button { border: 2px solid var(--ink); border-radius: 12px; padding: 10px 13px; background: var(--blue); color: var(--ink); cursor: pointer; font: 900 14px inherit; }
+    .graph-board { display: block; width: min(100%, 520px); aspect-ratio: 1; margin: auto; border: 2px solid var(--ink); border-radius: 12px; background: #fafdff; }
+    .graph-grid { stroke: rgba(68,123,174,.2); stroke-width: .03; }
+    .graph-axis { stroke: var(--ink); stroke-width: .07; }
+    .graph-line { stroke: var(--coral); stroke-width: .12; stroke-linecap: round; animation: draw-line .5s ease both; }
+    .graph-inverse { stroke: var(--mint); }
+    .graph-gem { font-size: .7px; text-anchor: middle; dominant-baseline: middle; }
+    .graph-coord { fill: #52617a; font-size: .25px; font-weight: 800; }
+    .gem-point { fill: var(--blue); stroke: var(--ink); stroke-width: .035; }
+    .gem-linear { fill: var(--coral); }
+    .gem-inverse { fill: var(--mint); }
+    .gem-spark { fill: #fff; font-size: .22px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+    .coordinate-callout { margin: 22px 0; padding: 16px; border: 3px solid var(--ink); border-radius: 15px; background: var(--yellow); text-align: center; font-size: 25px; font-weight: 900; box-shadow: 4px 4px 0 var(--ink); }
+    .coordinate-callout small { display: block; margin-bottom: 5px; font-size: 12px; }
+    .slope-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 900; }
+    #stage3Play .board-title span:last-child { color: var(--ink); font-size: 17px; font-weight: 900; }
+    #stage4Play .board-title span:last-child { color: var(--ink); font-size: 16px; font-weight: 900; }
+    .mode-pill { display: inline-block; margin-bottom: 14px; padding: 7px 11px; border: 2px solid var(--ink); border-radius: 999px; background: var(--mint); font-size: 12px; font-weight: 900; }
+    .quadratic-display { margin: 20px 0; padding: 16px 12px; border: 3px solid var(--ink); border-radius: 15px; background: var(--yellow); text-align: center; font: 900 22px Georgia, serif; box-shadow: 4px 4px 0 var(--ink); }
+    .quadratic-display small { display: block; margin-bottom: 7px; font: 900 12px inherit; }
+    .answer-label { display: block; margin: 18px 0 8px; font-size: 14px; font-weight: 900; }
+    .stage4-help { margin-top: 14px; padding: 12px; border-radius: 12px; background: #eaf7ff; font-size: 13px; line-height: 1.5; font-weight: 700; }
+    #stage8Play .board-title span:last-child { color: var(--ink); font-size: 16px; font-weight: 900; }
+    .stage8-dual-inputs { display: none; }
+    .stage8-dual-inputs.visible { display: block; }
+
+    @keyframes drop-in { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: none; } }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @keyframes bob { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-7px); } }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-15px) rotate(8deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes gem-pop { 0% { transform: scale(.6); opacity: .4; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+
+    @media (max-width: 760px) { .app { width: min(100% - 28px, 560px); } .hero { min-height: 500px; padding-top: 55px; } .doodle { font-size: 28px; } .stage-grid { grid-template-columns: repeat(2, 1fr); } .stage:last-child { grid-column: span 2; } .section-heading { display: block; } .section-heading p { margin-top: 7px; } }
+    @media (max-width: 760px) { .mission { grid-template-columns: 1fr; } .play-top { align-items: flex-start; flex-direction: column; } .progress { width: 52vw; } }
+    @media (max-width: 400px) { .stage-grid { gap: 10px; } .stage { min-height: 185px; padding: 14px; } .stage-number { margin-bottom: 18px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="logo"><div class="logo-mark">ƒ</div><span>함수 마스터</span></div>
+      <div class="badge">수학이 이렇게 재밌어도 돼?</div>
+    </header>
+
+    <section class="hero" aria-labelledby="game-title">
+      <div class="doodle one">y = x²</div><div class="doodle two">+ − × ÷</div><div class="doodle three">↗</div><div class="doodle four">∑</div>
+      <div class="hero-copy">
+        <div class="eyebrow">오늘의 미션 · 함수 정복하기</div>
+        <h1 id="game-title">함수<br />마스터</h1>
+        <p class="subtitle">좌표평면을 누비며 숨은 규칙을 찾아봐!<br />재미있는 문제를 풀고 진짜 함수 마스터가 되어보자.</p>
+        <button class="start-button" id="startButton" type="button">게임 시작하기 <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="stages" id="stages" aria-labelledby="stage-title">
+      <div class="section-heading"><div><h2 id="stage-title">스테이지를 골라봐!</h2><p>CHAPTER 1</p></div><div class="badge">총 8 스테이지</div></div>
+      <div class="stage-grid">
+        <button class="stage" id="stage1" type="button"><span class="stage-number">1</span><h3>함수 탐험대</h3><p>함수의 기본 개념과 친해지기</p></button>
+        <button class="stage" id="stage2" type="button"><span class="stage-number">2</span><h3>좌표 보물찾기</h3><p>수식으로 그래프를 그려 보석 찾기</p></button>
+        <button class="stage" id="stage3" type="button"><span class="stage-number">3</span><h3>그래프 레이스</h3><p>기울기를 계산해 보석 잇기</p></button>
+        <button class="stage" id="stage4" type="button"><span class="stage-number">4</span><h3>포물선 어드벤처</h3><p>이차함수와 그래프 정복하기</p></button>
+        <button class="stage" id="stage5" type="button"><span class="stage-number">5</span><h3>반비례 은하</h3><p>반비례 그래프로 보석 찾기</p></button>
+        <button class="stage" id="stage6" type="button"><span class="stage-number">6</span><h3>함수 듀얼</h3><p>일차함수와 반비례를 함께 정복하기</p></button>
+        <button class="stage" id="stage7" type="button"><span class="stage-number">7</span><h3>포물선 듀얼</h3><p>이차함수와 반비례를 함께 정복하기</p></button>
+        <button class="stage" id="stage8" type="button"><span class="stage-number">8</span><h3>마스터 챕터</h3><p>지금까지 배운 함수 종합 테스트</p></button>
+      </div>
+      <div class="tip">스테이지를 누르면 모험이 시작됩니다!</div>
+    </section>
+
+    <section class="play-screen" id="stage1Play" aria-labelledby="play-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="progressText">1 / 10</span><div class="progress"><div class="progress-bar" id="progressBar"></div></div></div>
+      </div>
+      <div class="mission" id="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 1 · 기초 함수 탐험</div>
+          <h2 id="play-title">보석을 찾아라! 💎</h2>
+          <p class="question" id="question">함수에 x를 넣으면 y가 나와요.<br />보석이 있을 y좌표를 찾아보세요.</p>
+          <div class="formula" id="formula">f(x) = x + 1</div>
+          <p class="hint" id="hint">힌트: x = 1일 때, y는 얼마일까요?<br />식을 천천히 계산한 뒤 좌표를 눌러보세요.</p>
+          <p class="feedback" id="feedback" aria-live="polite">좌표평면에서 정답이라고 생각하는 점을 눌러보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="pointHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="pointSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="nextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>좌표평면</span><span id="targetHint">보석의 x좌표: x = 1</span></div>
+          <div class="coordinate-board" id="coordinateBoard" aria-label="좌표평면"></div>
+          <p class="board-legend">가로가 x, 세로가 y예요. 점을 눌러 보석을 찾아보세요.</p>
+        </article>
+      </div>
+      <div class="completion" id="completion"><h2>🎉 스테이지 1 클리어!</h2><p>함수로 보석 10개를 모두 찾았어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage2Play" aria-labelledby="graph-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages2" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="graphProgressText">1 / 15</span><div class="progress"><div class="progress-bar" id="graphProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 2 · 그래프 그리기</div>
+          <h2 id="graph-title">수식으로 보석 찾기 💎</h2>
+          <p class="question">보석을 지나가는 직선을<br />직접 입력해 그려보세요.</p>
+          <p class="hint" id="graphHint">예시: 보석이 (2, 4)에 있다면<br /><strong>y = x + 2</strong> 또는 <strong>f(x) = x + 2</strong>를 입력해요.</p>
+          <form class="formula-input" id="formulaForm"><input id="formulaInput" aria-label="함수 식 입력" autocomplete="off" placeholder="예: y=x+2" /><button class="draw-button" type="submit">그리기</button></form>
+          <p class="feedback" id="graphFeedback" aria-live="polite">식을 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="graphHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="graphSkipButton" type="button">⏭ 넘기기</button></div>
+          <p class="review-note" id="reviewNote">이 문제는 마지막에 복습해요. 지금은 다음 문제로 넘어갑니다.</p>
+          <button class="next-button" id="graphNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>그래프 화면</span><span id="graphTargetHint">보석 위치: (2, 4)</span></div>
+          <svg class="graph-board" id="graphBoard" viewBox="-5 -5 10 10" role="img" aria-label="좌표평면 그래프"></svg>
+          <p class="board-legend">빨간 선이 보석을 지나가면 성공이에요.</p>
+        </article>
+      </div>
+      <div class="completion" id="graphCompletion"><h2>🎉 스테이지 2 클리어!</h2><p>15개의 그래프를 모두 완성했어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage3Play" aria-labelledby="slope-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages3" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="slopeProgressText">1 / 12</span><div class="progress"><div class="progress-bar" id="slopeProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 3 · 기울기 탐험</div>
+          <h2 id="slope-title">보석까지 직선 잇기 💎</h2>
+          <p class="question">원점 (0, 0)에서 출발해<br />보석까지 가는 직선을 그려보세요.</p>
+          <div class="coordinate-callout"><small>보석의 위치</small><span id="slopeTargetText">(2, 4)</span></div>
+          <label class="slope-label" for="slopeInput">직선의 기울기 m을 입력하세요.</label>
+          <form class="formula-input" id="slopeForm"><input id="slopeInput" aria-label="기울기 입력" autocomplete="off" placeholder="예: 2 또는 1/2" /><button class="draw-button" type="submit">그리기</button></form>
+          <p class="hint">기울기 = 세로로 움직인 거리 ÷ 가로로 움직인 거리<br />보석 좌표를 이용해 계산해보세요.</p>
+          <p class="feedback" id="slopeFeedback" aria-live="polite">기울기를 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="slopeHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="slopeSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="slopeNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>좌표평면</span><span id="slopeBoardHint">원점에서 보석까지</span></div>
+          <svg class="graph-board" id="slopeBoard" viewBox="-5 -5 10 10" role="img" aria-label="기울기 좌표평면"></svg>
+          <p class="board-legend">빨간 선이 원점과 보석을 모두 지나면 성공이에요.</p>
+        </article>
+      </div>
+      <div class="completion" id="slopeCompletion"><h2>🎉 스테이지 3 클리어!</h2><p>12개의 기울기를 모두 찾아냈어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage4Play" aria-labelledby="quadratic-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages4" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="quadraticProgressText">1 / 20</span><div class="progress"><div class="progress-bar" id="quadraticProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 4 · 이차함수 탐험</div>
+          <h2 id="quadratic-title">포물선 보석 찾기 💎</h2>
+          <div class="mode-pill" id="quadraticMode">PART 1 · x값 구하기</div>
+          <p class="question" id="quadraticQuestion">함수의 값이 주어졌을 때<br />x값을 모두 찾아보세요.</p>
+          <div class="quadratic-display"><small id="quadraticDisplayLabel">함수와 y값</small><span id="quadraticDisplay">y = x², y = 4</span></div>
+          <label class="answer-label" for="quadraticInput" id="quadraticInputLabel">x값을 입력하세요.</label>
+          <form class="formula-input" id="quadraticForm"><input id="quadraticInput" aria-label="이차함수 답 입력" autocomplete="off" placeholder="예: -2, 2" /><button class="draw-button" type="submit">확인</button></form>
+          <p class="stage4-help" id="quadraticHelp">같은 y값을 만드는 x값이 두 개일 수 있어요. 작은 값부터 입력해보세요.</p>
+          <p class="feedback" id="quadraticFeedback" aria-live="polite">답을 입력해보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="quadraticHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="quadraticSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="quadraticNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>좌표평면</span><span id="quadraticBoardHint">포물선 그래프</span></div>
+          <svg class="graph-board" id="quadraticBoard" viewBox="-5 -5 10 10" role="img" aria-label="이차함수 좌표평면"></svg>
+          <p class="board-legend" id="quadraticLegend">포물선의 모양을 관찰해보세요.</p>
+        </article>
+      </div>
+      <div class="completion" id="quadraticCompletion"><h2>🎉 스테이지 4 클리어!</h2><p>이차함수 20문제를 모두 해결했어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage5Play" aria-labelledby="inverse-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages5" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="inverseProgressText">1 / 12</span><div class="progress"><div class="progress-bar" id="inverseProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 5 · 반비례 탐험</div>
+          <h2 id="inverse-title">쌍곡선 보석 찾기 💎</h2>
+          <p class="question">보석을 지나는 반비례 식을<br />입력해 그래프를 그려보세요.</p>
+          <div class="coordinate-callout"><small>고정된 보석의 위치</small><span id="inverseTargetText">(2, 4)</span></div>
+          <label class="slope-label" for="inverseInput">반비례식의 상수 k를 입력하세요.</label>
+          <form class="formula-input" id="inverseForm"><input id="inverseInput" aria-label="반비례식 입력" autocomplete="off" placeholder="예: y=8/x 또는 8/x" /><button class="draw-button" type="submit">그리기</button></form>
+          <p class="hint">반비례식은 <strong>y = k/x</strong>예요.<br />보석 좌표의 x와 y를 곱해 k를 찾아보세요.</p>
+          <p class="feedback" id="inverseFeedback" aria-live="polite">식을 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="inverseHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="inverseSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="inverseNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>좌표평면</span><span id="inverseBoardHint">보석 위치 고정</span></div>
+          <svg class="graph-board" id="inverseBoard" viewBox="-5 -5 10 10" role="img" aria-label="반비례 좌표평면"></svg>
+          <p class="board-legend">입력한 쌍곡선이 고정된 보석을 지나면 성공이에요.</p>
+        </article>
+      </div>
+      <div class="completion" id="inverseCompletion"><h2>🎉 스테이지 5 클리어!</h2><p>12개의 반비례 그래프를 모두 완성했어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage6Play" aria-labelledby="dual-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages6" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="dualProgressText">1 / 14</span><div class="progress"><div class="progress-bar" id="dualProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 6 · 함수 듀얼</div>
+          <h2 id="dual-title">두 그래프를 모두 그려라! ⚡</h2>
+          <p class="question">일차함수와 반비례 그래프가<br />각자의 보석을 지나가게 해보세요.</p>
+          <div class="coordinate-callout"><small>일차함수 보석 🔴</small><span id="dualLinearTarget">(1, 2)</span></div>
+          <div class="coordinate-callout"><small>반비례 보석 🟢</small><span id="dualInverseTarget">(2, 3)</span></div>
+          <form id="dualForm">
+            <label class="answer-label" for="dualLinearInput">일차함수 식</label>
+            <div class="formula-input"><input id="dualLinearInput" aria-label="일차함수 식" autocomplete="off" placeholder="예: y=x+1" /></div>
+            <label class="answer-label" for="dualInverseInput">반비례 식</label>
+            <div class="formula-input"><input id="dualInverseInput" aria-label="반비례 식" autocomplete="off" placeholder="예: y=6/x" /><button class="draw-button" type="submit">그리기</button></div>
+          </form>
+          <p class="hint">두 식을 모두 입력해야 해요.<br />빨간 보석은 일차함수, 초록 보석은 반비례 그래프의 목표예요.</p>
+          <p class="feedback" id="dualFeedback" aria-live="polite">두 식을 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="dualHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="dualSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="dualNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>함수 듀얼 좌표평면</span><span>보석 위치 고정</span></div>
+          <svg class="graph-board" id="dualBoard" viewBox="-5 -5 10 10" role="img" aria-label="일차함수와 반비례 좌표평면"></svg>
+          <p class="board-legend">빨간 선과 초록 쌍곡선이 각각의 보석을 지나면 성공이에요.</p>
+        </article>
+      </div>
+      <div class="completion" id="dualCompletion"><h2>🎉 스테이지 6 클리어!</h2><p>14개의 함수 듀얼을 모두 해결했어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage7Play" aria-labelledby="quad-dual-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages7" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="quadDualProgressText">1 / 14</span><div class="progress"><div class="progress-bar" id="quadDualProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">STAGE 7 · 포물선 듀얼</div>
+          <h2 id="quad-dual-title">두 그래프를 모두 그려라! ⚡</h2>
+          <p class="question">이차함수와 반비례 함수가<br />각자의 보석을 지나가게 해보세요.</p>
+          <div class="coordinate-callout"><small>이차함수 보석 🔴</small><span id="quadDualQuadraticTarget">(2, 4)</span></div>
+          <div class="coordinate-callout"><small>반비례 보석 🟢</small><span id="quadDualInverseTarget">(2, 3)</span></div>
+          <form id="quadDualForm">
+            <label class="answer-label" for="quadDualQuadraticInput">이차함수 식</label>
+            <div class="formula-input"><input id="quadDualQuadraticInput" aria-label="이차함수 식" autocomplete="off" placeholder="예: y=(x-1)^2+1" /></div>
+            <label class="answer-label" for="quadDualInverseInput">반비례 식</label>
+            <div class="formula-input"><input id="quadDualInverseInput" aria-label="반비례 식" autocomplete="off" placeholder="예: y=6/x" /><button class="draw-button" type="submit">그리기</button></div>
+          </form>
+          <p class="hint">두 식을 모두 입력해야 해요.<br />빨간 보석은 이차함수, 초록 보석은 반비례 그래프의 목표예요.</p>
+          <p class="feedback" id="quadDualFeedback" aria-live="polite">두 식을 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="quadDualHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="quadDualSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="quadDualNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>포물선 듀얼 좌표평면</span><span>보석 위치 고정</span></div>
+          <svg class="graph-board" id="quadDualBoard" viewBox="-5 -5 10 10" role="img" aria-label="이차함수와 반비례 좌표평면"></svg>
+          <p class="board-legend">빨간 포물선과 초록 쌍곡선이 각각의 보석을 지나면 성공이에요.</p>
+        </article>
+      </div>
+      <div class="completion" id="quadDualCompletion"><h2>🎉 스테이지 7 클리어!</h2><p>14개의 포물선 듀얼을 모두 해결했어요.</p></div>
+    </section>
+
+    <section class="play-screen" id="stage8Play" aria-labelledby="master-title">
+      <div class="play-top">
+        <button class="back-button" id="backToStages8" type="button">← 스테이지 선택</button>
+        <div class="progress-wrap"><span id="masterProgressText">1 / 30</span><div class="progress"><div class="progress-bar" id="masterProgressBar"></div></div></div>
+      </div>
+      <div class="mission">
+        <article class="lesson-card">
+          <div class="level-label">CHAPTER 1 · MASTER TEST</div>
+          <h2 id="master-title">마스터 종합 테스트 🏆</h2>
+          <div class="mode-pill" id="masterMode">일차함수</div>
+          <p class="question" id="masterQuestion">좌표를 직접 읽고<br />보석을 지나는 식을 입력하세요.</p>
+          <p class="stage4-help">이번 문제는 좌표를 숫자로 알려주지 않아요.<br />그래프에서 보석의 위치를 직접 확인해보세요.</p>
+          <form id="masterForm">
+            <label class="answer-label" for="masterInput" id="masterInputLabel">함수 식</label>
+            <div class="formula-input"><input id="masterInput" aria-label="종합 테스트 함수 식" autocomplete="off" placeholder="예: y=x+2" /><button class="draw-button" type="submit">그리기</button></div>
+            <div class="stage8-dual-inputs" id="masterDualInputs"><label class="answer-label" for="masterSecondInput">두 번째 함수 식</label><div class="formula-input"><input id="masterSecondInput" aria-label="두 번째 함수 식" autocomplete="off" placeholder="예: y=6/x" /></div></div>
+          </form>
+          <p class="hint" id="masterHintText">보석을 좌표평면에서 읽어 함수식을 세워보세요.</p>
+          <p class="feedback" id="masterFeedback" aria-live="polite">식을 입력하고 그래프를 그려보세요.</p>
+          <div class="help-actions"><button class="help-button hint-button" id="masterHintButton" type="button">💡 힌트</button><button class="help-button skip-button" id="masterSkipButton" type="button">⏭ 넘기기</button></div>
+          <button class="next-button" id="masterNextButton" type="button">다음 문제 →</button>
+        </article>
+        <article class="board-card">
+          <div class="board-title"><span>종합 테스트 좌표평면</span><span>보석만 표시</span></div>
+          <svg class="graph-board" id="masterBoard" viewBox="-5 -5 10 10" role="img" aria-label="함수 종합 테스트 좌표평면"></svg>
+          <p class="board-legend">보석의 위치를 읽고 알맞은 그래프를 그려보세요.</p>
+        </article>
+      </div>
+      <div class="completion" id="masterCompletion"><h2>🎉 CHAPTER 1 완료!</h2><p>30개의 종합 문제를 모두 해결했어요.</p></div>
+    </section>
+  </main>
+  <script>
+    const startButton = document.querySelector('#startButton');
+    const stages = document.querySelector('#stages');
+    const stage1 = document.querySelector('#stage1');
+    const stage1Play = document.querySelector('#stage1Play');
+    const backToStages = document.querySelector('#backToStages');
+    const board = document.querySelector('#coordinateBoard');
+    const formula = document.querySelector('#formula');
+    const hint = document.querySelector('#hint');
+    const feedback = document.querySelector('#feedback');
+    const nextButton = document.querySelector('#nextButton');
+    const progressText = document.querySelector('#progressText');
+    const progressBar = document.querySelector('#progressBar');
+    const targetHint = document.querySelector('#targetHint');
+    const completion = document.querySelector('#completion');
+    const pointHintButton = document.querySelector('#pointHintButton');
+    const pointSkipButton = document.querySelector('#pointSkipButton');
+    const stage2 = document.querySelector('#stage2');
+    const stage2Play = document.querySelector('#stage2Play');
+    const backToStages2 = document.querySelector('#backToStages2');
+    const graphBoard = document.querySelector('#graphBoard');
+    const formulaForm = document.querySelector('#formulaForm');
+    const formulaInput = document.querySelector('#formulaInput');
+    const graphFeedback = document.querySelector('#graphFeedback');
+    const graphNextButton = document.querySelector('#graphNextButton');
+    const graphProgressText = document.querySelector('#graphProgressText');
+    const graphProgressBar = document.querySelector('#graphProgressBar');
+    const graphTargetHint = document.querySelector('#graphTargetHint');
+    const graphCompletion = document.querySelector('#graphCompletion');
+    const stage3 = document.querySelector('#stage3');
+    const stage3Play = document.querySelector('#stage3Play');
+    const backToStages3 = document.querySelector('#backToStages3');
+    const slopeBoard = document.querySelector('#slopeBoard');
+    const slopeForm = document.querySelector('#slopeForm');
+    const slopeInput = document.querySelector('#slopeInput');
+    const slopeFeedback = document.querySelector('#slopeFeedback');
+    const slopeNextButton = document.querySelector('#slopeNextButton');
+    const slopeProgressText = document.querySelector('#slopeProgressText');
+    const slopeProgressBar = document.querySelector('#slopeProgressBar');
+    const slopeTargetText = document.querySelector('#slopeTargetText');
+    const slopeCompletion = document.querySelector('#slopeCompletion');
+    const slopeHintButton = document.querySelector('#slopeHintButton');
+    const slopeSkipButton = document.querySelector('#slopeSkipButton');
+    const stage4 = document.querySelector('#stage4');
+    const stage4Play = document.querySelector('#stage4Play');
+    const backToStages4 = document.querySelector('#backToStages4');
+    const quadraticBoard = document.querySelector('#quadraticBoard');
+    const quadraticForm = document.querySelector('#quadraticForm');
+    const quadraticInput = document.querySelector('#quadraticInput');
+    const quadraticFeedback = document.querySelector('#quadraticFeedback');
+    const quadraticNextButton = document.querySelector('#quadraticNextButton');
+    const quadraticProgressText = document.querySelector('#quadraticProgressText');
+    const quadraticProgressBar = document.querySelector('#quadraticProgressBar');
+    const quadraticMode = document.querySelector('#quadraticMode');
+    const quadraticQuestion = document.querySelector('#quadraticQuestion');
+    const quadraticDisplayLabel = document.querySelector('#quadraticDisplayLabel');
+    const quadraticDisplay = document.querySelector('#quadraticDisplay');
+    const quadraticInputLabel = document.querySelector('#quadraticInputLabel');
+    const quadraticHelp = document.querySelector('#quadraticHelp');
+    const quadraticBoardHint = document.querySelector('#quadraticBoardHint');
+    const quadraticLegend = document.querySelector('#quadraticLegend');
+    const quadraticCompletion = document.querySelector('#quadraticCompletion');
+    const quadraticHintButton = document.querySelector('#quadraticHintButton');
+    const quadraticSkipButton = document.querySelector('#quadraticSkipButton');
+    const stage5 = document.querySelector('#stage5');
+    const stage5Play = document.querySelector('#stage5Play');
+    const backToStages5 = document.querySelector('#backToStages5');
+    const inverseBoard = document.querySelector('#inverseBoard');
+    const inverseForm = document.querySelector('#inverseForm');
+    const inverseInput = document.querySelector('#inverseInput');
+    const inverseFeedback = document.querySelector('#inverseFeedback');
+    const inverseNextButton = document.querySelector('#inverseNextButton');
+    const inverseProgressText = document.querySelector('#inverseProgressText');
+    const inverseProgressBar = document.querySelector('#inverseProgressBar');
+    const inverseTargetText = document.querySelector('#inverseTargetText');
+    const inverseCompletion = document.querySelector('#inverseCompletion');
+    const inverseHintButton = document.querySelector('#inverseHintButton');
+    const inverseSkipButton = document.querySelector('#inverseSkipButton');
+    const stage6 = document.querySelector('#stage6');
+    const stage6Play = document.querySelector('#stage6Play');
+    const backToStages6 = document.querySelector('#backToStages6');
+    const dualBoard = document.querySelector('#dualBoard');
+    const dualForm = document.querySelector('#dualForm');
+    const dualLinearInput = document.querySelector('#dualLinearInput');
+    const dualInverseInput = document.querySelector('#dualInverseInput');
+    const dualFeedback = document.querySelector('#dualFeedback');
+    const dualNextButton = document.querySelector('#dualNextButton');
+    const dualProgressText = document.querySelector('#dualProgressText');
+    const dualProgressBar = document.querySelector('#dualProgressBar');
+    const dualLinearTarget = document.querySelector('#dualLinearTarget');
+    const dualInverseTarget = document.querySelector('#dualInverseTarget');
+    const dualCompletion = document.querySelector('#dualCompletion');
+    const dualHintButton = document.querySelector('#dualHintButton');
+    const dualSkipButton = document.querySelector('#dualSkipButton');
+    const dualLevels = [
+      { a: 1, b: 1, lx: 1, ly: 2, ix: 2, iy: 3 }, { a: 2, b: 0, lx: 2, ly: 4, ix: -2, iy: 2 },
+      { a: -1, b: 2, lx: 1, ly: 1, ix: 1, iy: 3 }, { a: 3, b: -1, lx: 1, ly: 2, ix: -1, iy: 3 },
+      { a: -2, b: 1, lx: 1, ly: -1, ix: 2, iy: 4 }, { a: 1, b: -2, lx: 2, ly: 0, ix: -2, iy: 4 },
+      { a: 2, b: 2, lx: 1, ly: 4, ix: 1, iy: 2 }, { a: -1, b: -1, lx: -1, ly: 0, ix: -1, iy: 2 },
+      { a: 3, b: 2, lx: 0, ly: 2, ix: 3, iy: 4 }, { a: -2, b: -2, lx: 1, ly: -4, ix: -3, iy: 4 },
+      { a: 1, b: 3, lx: -2, ly: 1, ix: 2, iy: 2 }, { a: -3, b: 1, lx: 1, ly: -2, ix: -2, iy: 3 },
+      { a: 2, b: -3, lx: 2, ly: 1, ix: 3, iy: 3 }, { a: -1, b: 3, lx: -1, ly: 4, ix: -3, iy: 3 }
+    ];
+    let dualLevel = 0;
+    const stage7 = document.querySelector('#stage7');
+    const stage7Play = document.querySelector('#stage7Play');
+    const backToStages7 = document.querySelector('#backToStages7');
+    const quadDualBoard = document.querySelector('#quadDualBoard');
+    const quadDualForm = document.querySelector('#quadDualForm');
+    const quadDualQuadraticInput = document.querySelector('#quadDualQuadraticInput');
+    const quadDualInverseInput = document.querySelector('#quadDualInverseInput');
+    const quadDualFeedback = document.querySelector('#quadDualFeedback');
+    const quadDualNextButton = document.querySelector('#quadDualNextButton');
+    const quadDualProgressText = document.querySelector('#quadDualProgressText');
+    const quadDualProgressBar = document.querySelector('#quadDualProgressBar');
+    const quadDualQuadraticTarget = document.querySelector('#quadDualQuadraticTarget');
+    const quadDualInverseTarget = document.querySelector('#quadDualInverseTarget');
+    const quadDualCompletion = document.querySelector('#quadDualCompletion');
+    const quadDualHintButton = document.querySelector('#quadDualHintButton');
+    const quadDualSkipButton = document.querySelector('#quadDualSkipButton');
+    const quadDualLevels = [
+      { a: 1, h: 0, k: 0, qx: 2, qy: 4, ix: 2, iy: 3 }, { a: 1, h: 1, k: 1, qx: 2, qy: 2, ix: -2, iy: 2 },
+      { a: -1, h: -1, k: 4, qx: 1, qy: 0, ix: 1, iy: 3 }, { a: 1, h: 2, k: -1, qx: 0, qy: 3, ix: 3, iy: 1 },
+      { a: -1, h: 0, k: 3, qx: 1, qy: 2, ix: -1, iy: 3 }, { a: 1, h: -2, k: -2, qx: -1, qy: -1, ix: 2, iy: 4 },
+      { a: -1, h: 2, k: 4, qx: 3, qy: 3, ix: -2, iy: -2 }, { a: 1, h: -1, k: 0, qx: 1, qy: 0, ix: -3, iy: 2 },
+      { a: -1, h: -2, k: 3, qx: 0, qy: -1, ix: 3, iy: 4 }, { a: 1, h: 3, k: -2, qx: 1, qy: 2, ix: 2, iy: -3 },
+      { a: -1, h: 1, k: 4, qx: 3, qy: 0, ix: -2, iy: 3 }, { a: 1, h: -3, k: 1, qx: -2, qy: 2, ix: 1, iy: -4 },
+      { a: -1, h: 0, k: 4, qx: 2, qy: 0, ix: 4, iy: 2 }, { a: 1, h: 2, k: 2, qx: 3, qy: 3, ix: -3, iy: 3 }
+    ];
+    let quadDualLevel = 0;
+    const stage8 = document.querySelector('#stage8');
+    const stage8Play = document.querySelector('#stage8Play');
+    const backToStages8 = document.querySelector('#backToStages8');
+    const masterBoard = document.querySelector('#masterBoard');
+    const masterForm = document.querySelector('#masterForm');
+    const masterInput = document.querySelector('#masterInput');
+    const masterSecondInput = document.querySelector('#masterSecondInput');
+    const masterDualInputs = document.querySelector('#masterDualInputs');
+    const masterFeedback = document.querySelector('#masterFeedback');
+    const masterNextButton = document.querySelector('#masterNextButton');
+    const masterProgressText = document.querySelector('#masterProgressText');
+    const masterProgressBar = document.querySelector('#masterProgressBar');
+    const masterMode = document.querySelector('#masterMode');
+    const masterQuestion = document.querySelector('#masterQuestion');
+    const masterInputLabel = document.querySelector('#masterInputLabel');
+    const masterHintText = document.querySelector('#masterHintText');
+    const masterCompletion = document.querySelector('#masterCompletion');
+    const masterHintButton = document.querySelector('#masterHintButton');
+    const masterSkipButton = document.querySelector('#masterSkipButton');
+    const masterLevels = [
+      { type: 'linear', a: 1, b: 2, x: 2, y: 4 }, { type: 'linear', a: -1, b: 3, x: -1, y: 4 },
+      { type: 'linear', a: 2, b: -1, x: 1, y: 1 }, { type: 'linear', a: -2, b: 2, x: 2, y: -2 },
+      { type: 'linear', a: 3, b: 1, x: -1, y: -2 }, { type: 'linear', a: 1, b: -3, x: -1, y: -4 },
+      { type: 'linear', a: -3, b: -1, x: 1, y: -4 }, { type: 'linear', a: 2, b: 3, x: 0, y: 3 },
+      { type: 'inverse', x: 2, y: 3 }, { type: 'inverse', x: -2, y: 2 },
+      { type: 'inverse', x: 1, y: -4 }, { type: 'inverse', x: -4, y: -1 },
+      { type: 'inverse', x: 3, y: 2 }, { type: 'inverse', x: -3, y: 3 },
+      { type: 'inverse', x: 4, y: -2 }, { type: 'inverse', x: -1, y: -3 },
+      { type: 'quadratic', a: 1, h: 0, k: 0, x: 2, y: 4 }, { type: 'quadratic', a: -1, h: 0, k: 3, x: 1, y: 2 },
+      { type: 'quadratic', a: 1, h: 1, k: 1, x: 2, y: 2 }, { type: 'quadratic', a: -1, h: -1, k: 4, x: 1, y: 0 },
+      { type: 'quadratic', a: 1, h: -2, k: -1, x: -1, y: 0 }, { type: 'quadratic', a: -1, h: 2, k: 3, x: 0, y: -1 },
+      { type: 'quadratic', a: 1, h: -1, k: -2, x: 1, y: -2 },
+      { type: 'dual', a: 1, b: 1, lx: 1, ly: 2, ix: 2, iy: 3 }, { type: 'dual', a: -1, b: 2, lx: 1, ly: 1, ix: -2, iy: 2 },
+      { type: 'dual', a: 2, b: -1, lx: 2, ly: 3, ix: 1, iy: 4 }, { type: 'dual', a: -2, b: 1, lx: -1, ly: 3, ix: -3, iy: 2 },
+      { type: 'dual', a: 1, b: -2, lx: 2, ly: 0, ix: 3, iy: -1 }, { type: 'dual', a: -2, b: -2, lx: 1, ly: -4, ix: -1, iy: 3 },
+      { type: 'dual', a: 2, b: 2, lx: 1, ly: 4, ix: 2, iy: 2 }
+    ];
+    let masterLevel = 0;
+    const inverseLevels = [
+      { x: 2, y: 4 }, { x: 4, y: 2 }, { x: 1, y: 3 }, { x: 3, y: 1 },
+      { x: -2, y: 3 }, { x: -3, y: 2 }, { x: -1, y: -4 }, { x: -4, y: -1 },
+      { x: 2, y: -3 }, { x: 3, y: -2 }, { x: -2, y: -2 }, { x: -4, y: -1 }
+    ];
+    let inverseLevel = 0;
+    const xLevels = [
+      { a: 1, h: 0, k: 0, y: 4, answers: [-2, 2] }, { a: 1, h: 1, k: 0, y: 4, answers: [-1, 3] },
+      { a: 1, h: -1, k: 1, y: 5, answers: [-1, 1] }, { a: 1, h: 2, k: 1, y: 2, answers: [1, 3] },
+      { a: 1, h: 0, k: 2, y: 6, answers: [-2, 2] }, { a: 1, h: -2, k: 0, y: 1, answers: [-3, -1] },
+      { a: 1, h: 1, k: -1, y: 3, answers: [-1, 3] }, { a: 1, h: 0, k: -2, y: 2, answers: [-2, 2] },
+      { a: 1, h: 2, k: -1, y: 8, answers: [-1, 5] }, { a: 1, h: -1, k: -1, y: 3, answers: [-3, 1] }
+    ];
+    const graphLevels4 = [
+      { a: 1, h: 0, k: 0, display: '꼭짓점 (0, 0), 위로 열림' }, { a: 1, h: 1, k: 1, display: '꼭짓점 (1, 1), 위로 열림' },
+      { a: 1, h: -2, k: 0, display: '꼭짓점 (-2, 0), 위로 열림' }, { a: -1, h: 0, k: 3, display: '꼭짓점 (0, 3), 아래로 열림' },
+      { a: -1, h: 1, k: 2, display: '꼭짓점 (1, 2), 아래로 열림' }, { a: 1, h: -1, k: -2, display: '꼭짓점 (-1, -2), 위로 열림' },
+      { a: -1, h: -2, k: 1, display: '꼭짓점 (-2, 1), 아래로 열림' }, { a: 1, h: 2, k: -1, display: '꼭짓점 (2, -1), 위로 열림' },
+      { a: -1, h: 0, k: -2, display: '꼭짓점 (0, -2), 아래로 열림' }, { a: 1, h: -1, k: 2, display: '꼭짓점 (-1, 2), 위로 열림' }
+    ];
+    let quadraticModeIndex = 0;
+    let quadraticLevel = 0;
+    const slopeLevels = [
+      { x: 2, y: 4 }, { x: 4, y: 2 }, { x: 3, y: 3 }, { x: 1, y: 3 },
+      { x: 2, y: -2 }, { x: -2, y: 4 }, { x: -4, y: 2 }, { x: -3, y: -3 },
+      { x: -1, y: 3 }, { x: 1, y: -3 }, { x: -2, y: -4 }, { x: 4, y: -4 }
+    ];
+    let slopeLevel = 0;
+    const graphHintButton = document.querySelector('#graphHintButton');
+    const graphSkipButton = document.querySelector('#graphSkipButton');
+    const reviewNote = document.querySelector('#reviewNote');
+    const graphLevels = [
+      { a: 1, b: 2, x: 2, y: 4, concept: '위로 2만큼 평행이동', hint: '기본 그래프 y=x를 위로 2만큼 옮겨요.' },
+      { a: 1, b: -1, x: 2, y: 1, concept: '아래로 1만큼 평행이동', hint: '기본 그래프 y=x를 아래로 1만큼 옮겨요.' },
+      { a: 1, b: 3, x: -1, y: 2, concept: '위로 3만큼 평행이동', hint: 'y=x에서 모든 점을 위로 3만큼 옮겨요.' },
+      { a: 2, b: 0, x: 1, y: 2, concept: '세로로 2배 늘리기', hint: 'x값에 2를 곱한 그래프예요: y=2x.' },
+      { a: 2, b: 1, x: 1, y: 3, concept: '늘린 뒤 위로 1', hint: '먼저 y=2x를 그리고 위로 1만큼 옮겨요.' },
+      { a: -1, b: 2, x: 2, y: 0, concept: 'x축 대칭 후 위로 2', hint: 'y=x를 x축 대칭하면 y=-x가 돼요.' },
+      { a: -1, b: -1, x: 1, y: -2, concept: 'x축 대칭 후 아래로 1', hint: 'y=-x 그래프를 아래로 1만큼 옮겨요.' },
+      { a: -2, b: 0, x: 1, y: -2, concept: 'x축 대칭 + 2배', hint: 'y=2x를 x축 대칭한 그래프예요.' },
+      { a: -2, b: 3, x: 1, y: 1, concept: '대칭 후 위로 3', hint: 'y=-2x를 위로 3만큼 평행이동해요.' },
+      { a: 1, b: 0, x: -2, y: -2, concept: '원점에서 시작', hint: '가장 기본적인 그래프 y=x예요.' },
+      { a: 3, b: -1, x: 1, y: 2, concept: '3배 늘린 뒤 아래로 1', hint: 'y=3x를 아래로 1만큼 옮겨요.' },
+      { a: -3, b: 1, x: 1, y: -2, concept: '대칭 + 3배 + 위로 1', hint: 'y=3x를 x축 대칭한 뒤 위로 1이에요.' },
+      { a: 2, b: 2, x: -1, y: 0, concept: '2배 늘린 뒤 위로 2', hint: 'y=2x를 위로 2만큼 옮겨요.' },
+      { a: -1, b: 4, x: 2, y: 2, concept: '대칭 후 위로 4', hint: 'y=-x를 위로 4만큼 평행이동해요.' },
+      { a: -2, b: 4, x: 1, y: 2, concept: '대칭 + 2배 + 위로 4', hint: 'y=-2x를 위로 4만큼 옮겨요.' }
+    ];
+    let graphLevel = 0;
+    let reviewQueue = [];
+    let reviewMode = false;
+    let reviewIndex = 0;
+
+    function drawGraph(a, b) {
+      const levelData = graphLevels[graphLevel];
+      let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      svg += `<circle class="gem-point" cx="${levelData.x}" cy="${-levelData.y}" r=".12"/><text class="gem-spark" x="${levelData.x}" y="${-levelData.y}">✦</text>`;
+      if (a !== null) svg += `<line class="graph-line" x1="-4" y1="${-(a * -4 + b)}" x2="4" y2="${-(a * 4 + b)}"/>`;
+      graphBoard.innerHTML = svg;
+    }
+
+    function parseFormula(value) {
+      const clean = value.toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, '').replace(/\*/g, '').replace(/^f\(x\)=/, '').replace(/^y=/, '');
+      const match = clean.match(/^([+-]?(?:\d+(?:\.\d+)?)?)x([+-]\d+(?:\.\d+)?)?$/);
+      if (!match) return null;
+      const a = match[1] === '' || match[1] === '+' ? 1 : match[1] === '-' ? -1 : Number(match[1]);
+      return { a, b: match[2] ? Number(match[2]) : 0 };
+    }
+
+    function loadGraphLevel() {
+      const item = graphLevels[graphLevel];
+      formulaInput.value = ''; graphFeedback.className = 'feedback'; graphFeedback.textContent = reviewMode ? '복습 문제예요. 이번에는 스스로 풀어보세요.' : '식을 입력하고 그래프를 그려보세요.';
+      graphHintButton.textContent = '💡 힌트'; graphHintButton.dataset.answerShown = '';
+      graphNextButton.classList.remove('visible'); reviewNote.classList.toggle('visible', reviewMode);
+      graphSkipButton.disabled = reviewMode;
+      graphNextButton.textContent = reviewMode ? '다음 복습 문제 →' : '다음 문제 →';
+      graphProgressText.textContent = reviewMode ? `복습 ${reviewIndex + 1} / ${reviewQueue.length}` : `${graphLevel + 1} / 15`;
+      graphProgressBar.style.width = reviewMode ? `${(reviewIndex + 1) / reviewQueue.length * 100}%` : `${(graphLevel + 1) / 15 * 100}%`;
+      graphTargetHint.textContent = `보석 위치: (${item.x}, ${item.y}) · ${item.concept}`;
+      document.querySelector('#graphHint').innerHTML = `${item.hint}<br /><strong>식을 입력할 때는 y= 또는 f(x)=를 써도 괜찮아요.</strong>`;
+      drawGraph(null, null); formulaInput.focus();
+    }
+
+    function queueReview() { if (!reviewQueue.includes(graphLevel)) reviewQueue.push(graphLevel); }
+
+    function goNextGraphLevel() {
+      if (reviewMode) {
+        if (reviewIndex < reviewQueue.length - 1) { reviewIndex++; graphLevel = reviewQueue[reviewIndex]; loadGraphLevel(); }
+        else { graphCompletion.classList.add('visible'); graphNextButton.classList.remove('visible'); graphFeedback.className = 'feedback good'; graphFeedback.textContent = '복습까지 모두 완료했어요! 진짜 함수 마스터예요 🎉'; }
+      } else if (graphLevel < graphLevels.length - 1) { graphLevel++; loadGraphLevel(); }
+      else if (reviewQueue.length) { reviewMode = true; reviewIndex = 0; graphLevel = reviewQueue[0]; loadGraphLevel(); }
+      else { graphCompletion.classList.add('visible'); graphNextButton.classList.remove('visible'); }
+    }
+
+    formulaForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const parsed = parseFormula(formulaInput.value);
+      if (!parsed) { graphFeedback.className = 'feedback bad'; graphFeedback.textContent = '식 모양을 확인해보세요. 예: y=x+2 또는 f(x)=x+2'; return; }
+      drawGraph(parsed.a, parsed.b); const item = graphLevels[graphLevel];
+      if (parsed.a * item.x + parsed.b === item.y) { graphFeedback.className = 'feedback good'; graphFeedback.textContent = `정답! 그래프가 (${item.x}, ${item.y})의 보석에 닿았어요 ✨`; if (!reviewMode && reviewQueue.length === 0 && graphLevel === graphLevels.length - 1) graphNextButton.textContent = '복습 확인 →'; if (reviewMode || graphLevel < graphLevels.length - 1 || reviewQueue.length) graphNextButton.classList.add('visible'); else graphCompletion.classList.add('visible'); }
+      else { graphFeedback.className = 'feedback bad'; graphFeedback.textContent = `아직 보석을 지나지 않았어요. (${item.x}, ${item.y})에서 y값을 다시 확인해보세요.`; }
+    });
+
+    graphHintButton.addEventListener('click', () => { queueReview(); const item = graphLevels[graphLevel]; graphFeedback.className = 'feedback'; if (graphHintButton.dataset.answerShown) { graphFeedback.textContent = `답지: y=${item.a === 1 ? '' : item.a === -1 ? '-' : item.a}x${item.b > 0 ? `+${item.b}` : item.b < 0 ? item.b : ''}`; } else { graphFeedback.textContent = `힌트: ${item.hint} 정답 식을 생각한 뒤 그래프를 그려보세요.`; graphHintButton.textContent = '📖 답지'; graphHintButton.dataset.answerShown = 'true'; } reviewNote.classList.add('visible'); });
+    graphSkipButton.addEventListener('click', () => { queueReview(); graphFeedback.className = 'feedback'; graphFeedback.textContent = '이 문제는 마지막에 다시 만나요. 다음 문제로 이동합니다.'; goNextGraphLevel(); });
+
+    stage2.addEventListener('click', () => { stages.classList.remove('visible'); stage2Play.classList.add('visible'); loadGraphLevel(); stage2Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages2.addEventListener('click', () => { stage2Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    graphNextButton.addEventListener('click', goNextGraphLevel);
+
+    function drawSlopeBoard(slope = null) {
+      const item = slopeLevels[slopeLevel]; let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      svg += `<circle class="gem-point" cx="${item.x}" cy="${-item.y}" r=".12"/><text class="gem-spark" x="${item.x}" y="${-item.y}">✦</text>`;
+      if (slope !== null) svg += `<line class="graph-line" x1="-4" y1="${-slope * -4}" x2="4" y2="${-slope * 4}"/>`;
+      slopeBoard.innerHTML = svg;
+    }
+
+    function parseSlope(value) {
+      const clean = value.toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, '').replace(/^m=/, '');
+      if (/^[+-]?\d+\/\d+$/.test(clean)) { const [top, bottom] = clean.split('/').map(Number); return bottom ? top / bottom : null; }
+      return /^[-+]?\d*\.?\d+$/.test(clean) ? Number(clean) : null;
+    }
+
+    function loadSlopeLevel() {
+      const item = slopeLevels[slopeLevel]; slopeInput.value = ''; slopeTargetText.textContent = `(${item.x}, ${item.y})`;
+      slopeHintButton.textContent = '💡 힌트'; slopeHintButton.dataset.answerShown = '';
+      slopeProgressText.textContent = `${slopeLevel + 1} / 12`; slopeProgressBar.style.width = `${(slopeLevel + 1) / 12 * 100}%`;
+      slopeFeedback.className = 'feedback'; slopeFeedback.textContent = '기울기를 입력하고 그래프를 그려보세요.'; slopeNextButton.classList.remove('visible'); drawSlopeBoard(); slopeInput.focus();
+    }
+
+    slopeForm.addEventListener('submit', event => {
+      event.preventDefault(); const slope = parseSlope(slopeInput.value); const item = slopeLevels[slopeLevel];
+      if (slope === null) { slopeFeedback.className = 'feedback bad'; slopeFeedback.textContent = '숫자 또는 분수로 입력해보세요. 예: 2, -1, 1/2'; return; }
+      drawSlopeBoard(slope);
+      if (Math.abs(slope * item.x - item.y) < 1e-9) { slopeFeedback.className = 'feedback good'; slopeFeedback.textContent = `정답! 기울기 ${slope}로 보석에 도착했어요 ✨`; if (slopeLevel === slopeLevels.length - 1) slopeCompletion.classList.add('visible'); else slopeNextButton.classList.add('visible'); }
+      else { slopeFeedback.className = 'feedback bad'; slopeFeedback.textContent = `아직 보석을 지나지 않았어요. 세로 변화량과 가로 변화량을 다시 확인해보세요.`; }
+    });
+
+    function nextSlopeLevel() { if (slopeLevel < slopeLevels.length - 1) { slopeLevel++; loadSlopeLevel(); } else { slopeCompletion.classList.add('visible'); slopeFeedback.className = 'feedback'; slopeFeedback.textContent = '12문제를 모두 완료했어요!'; slopeSkipButton.disabled = true; } }
+    slopeHintButton.addEventListener('click', () => { const item = slopeLevels[slopeLevel]; slopeFeedback.className = 'feedback'; if (slopeHintButton.dataset.answerShown) slopeFeedback.textContent = `답지: 기울기 m = ${item.y} ÷ ${item.x} = ${item.y / item.x}`; else { slopeFeedback.textContent = `힌트: 기울기 = y ÷ x = ${item.y} ÷ ${item.x}로 계산해보세요.`; slopeHintButton.textContent = '📖 답지'; slopeHintButton.dataset.answerShown = 'true'; } });
+    slopeSkipButton.addEventListener('click', nextSlopeLevel);
+    stage3.addEventListener('click', () => { stages.classList.remove('visible'); stage3Play.classList.add('visible'); loadSlopeLevel(); stage3Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages3.addEventListener('click', () => { stage3Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    slopeNextButton.addEventListener('click', nextSlopeLevel);
+
+    function drawQuadratic(a, h, k, gemH = h, gemK = k) {
+      let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      let path = ''; if (a !== null) for (let x = -4; x <= 4; x += .1) { const y = a * (x - h) ** 2 + k; path += `${path ? 'L' : 'M'} ${x.toFixed(2)} ${(-y).toFixed(2)} `; }
+      if (path) svg += `<path class="graph-line" d="${path}" fill="none"/>`;
+      svg += `<circle class="gem-point" cx="${gemH}" cy="${-gemK}" r=".12"/><text class="gem-spark" x="${gemH}" y="${-gemK}">✦</text>`;
+      quadraticBoard.innerHTML = svg;
+    }
+
+    function quadraticText(a, h, k) { return `${a === -1 ? '-' : ''}(x${h > 0 ? `-${h}` : h < 0 ? `+${Math.abs(h)}` : ''})²${k > 0 ? `+${k}` : k < 0 ? `${k}` : ''}`; }
+
+    function parseQuadratic(value) {
+      const clean = value.toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, '').replace(/\*/g, '').replace(/²/g, '^2').replace(/^f\(x\)=/, '').replace(/^y=/, '');
+      const match = clean.match(/^([+-]?)\(?x([+-]\d+)?\)?\^2([+-]\d+)?$/);
+      if (!match) return null;
+      return { a: match[1] === '-' ? -1 : 1, h: match[2] ? -Number(match[2]) : 0, k: match[3] ? Number(match[3]) : 0 };
+    }
+
+    function sameQuadratic(left, right) { return left.a === right.a && left.h === right.h && left.k === right.k; }
+
+    function loadQuadraticLevel() {
+      const isX = quadraticModeIndex === 0; const item = isX ? xLevels[quadraticLevel] : graphLevels4[quadraticLevel];
+      quadraticHintButton.textContent = '💡 힌트'; quadraticHintButton.dataset.answerShown = '';
+      quadraticInput.value = ''; quadraticNextButton.classList.remove('visible'); quadraticFeedback.className = 'feedback'; quadraticFeedback.textContent = isX ? 'x값을 입력해보세요.' : '식을 입력하고 그래프를 그려보세요.';
+      quadraticProgressText.textContent = `${quadraticModeIndex ? 10 + quadraticLevel + 1 : quadraticLevel + 1} / 20`; quadraticProgressBar.style.width = `${(quadraticModeIndex ? 10 + quadraticLevel + 1 : quadraticLevel + 1) / 20 * 100}%`;
+      quadraticMode.textContent = isX ? 'PART 1 · x값 구하기' : 'PART 2 · 그래프 그리기';
+      if (isX) { quadraticQuestion.innerHTML = '함수의 값이 주어졌을 때<br />x값을 모두 찾아보세요.'; quadraticDisplayLabel.textContent = '함수와 y값'; quadraticDisplay.textContent = `y = ${quadraticText(item.a, item.h, item.k)},  y = ${item.y}`; quadraticInputLabel.textContent = 'x값을 입력하세요.'; quadraticInput.placeholder = '예: -2, 2'; quadraticHelp.textContent = '같은 y값을 만드는 x값이 두 개일 수 있어요. 작은 값부터 입력해보세요.'; quadraticBoardHint.textContent = '포물선 그래프'; quadraticLegend.textContent = '포물선 위에서 같은 높이의 점을 찾아보세요.'; drawQuadratic(item.a, item.h, item.k); }
+      else { quadraticQuestion.innerHTML = '꼭짓점과 방향을 보고<br />이차함수 그래프를 그려보세요.'; quadraticDisplayLabel.textContent = '그래프 조건'; quadraticDisplay.textContent = item.display; quadraticInputLabel.textContent = '이차함수식을 입력하세요.'; quadraticInput.placeholder = '예: y=(x-1)^2+1'; quadraticHelp.textContent = '형식: y=(x-h)²+k 또는 f(x)=(x-h)²+k'; quadraticBoardHint.textContent = '보석은 꼭짓점에 있어요'; quadraticLegend.textContent = '입력한 포물선이 보석을 지나면 성공이에요.'; drawQuadratic(null, item.h, item.k); }
+      quadraticInput.focus();
+    }
+
+    quadraticForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (quadraticModeIndex === 0) {
+        const answers = quadraticInput.value.split(/[,\s]+/).filter(Boolean).map(Number).sort((a, b) => a - b); const item = xLevels[quadraticLevel];
+        if (answers.length === item.answers.length && answers.every((value, index) => value === item.answers[index])) { quadraticFeedback.className = 'feedback good'; quadraticFeedback.textContent = `정답! x = ${item.answers.join(', ')} 이에요 ✨`; quadraticNextButton.classList.add('visible'); }
+        else { quadraticFeedback.className = 'feedback bad'; quadraticFeedback.textContent = 'x값을 모두 찾았는지, 부호까지 다시 확인해보세요.'; }
+      } else {
+        const parsed = parseQuadratic(quadraticInput.value); const item = graphLevels4[quadraticLevel];
+        if (!parsed) { quadraticFeedback.className = 'feedback bad'; quadraticFeedback.textContent = '식 모양을 확인해보세요. 예: y=(x-1)^2+1'; return; }
+        drawQuadratic(parsed.a, parsed.h, parsed.k, item.h, item.k);
+        if (sameQuadratic(parsed, item)) { quadraticFeedback.className = 'feedback good'; quadraticFeedback.textContent = '정답! 포물선이 보석에 닿았어요 ✨'; quadraticNextButton.classList.add('visible'); }
+        else { quadraticFeedback.className = 'feedback bad'; quadraticFeedback.textContent = '꼭짓점의 위치와 포물선이 열리는 방향을 다시 확인해보세요.'; }
+      }
+    });
+
+    function nextQuadraticLevel() {
+      if (quadraticModeIndex === 0 && quadraticLevel < xLevels.length - 1) quadraticLevel++;
+      else if (quadraticModeIndex === 0) { quadraticModeIndex = 1; quadraticLevel = 0; }
+      else if (quadraticLevel < graphLevels4.length - 1) quadraticLevel++;
+      else { quadraticCompletion.classList.add('visible'); quadraticNextButton.classList.remove('visible'); quadraticFeedback.className = 'feedback good'; quadraticFeedback.textContent = '20문제를 모두 해결했어요! 이차함수 마스터 🎉'; return; }
+      loadQuadraticLevel();
+    }
+
+    stage4.addEventListener('click', () => { stages.classList.remove('visible'); stage4Play.classList.add('visible'); quadraticModeIndex = 0; quadraticLevel = 0; loadQuadraticLevel(); stage4Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages4.addEventListener('click', () => { stage4Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    quadraticNextButton.addEventListener('click', nextQuadraticLevel);
+    quadraticHintButton.addEventListener('click', () => { const item = quadraticModeIndex === 0 ? xLevels[quadraticLevel] : graphLevels4[quadraticLevel]; quadraticFeedback.className = 'feedback'; if (quadraticHintButton.dataset.answerShown) quadraticFeedback.textContent = quadraticModeIndex === 0 ? `답지: x = ${item.answers.join(', ')}` : `답지: y=${quadraticText(item.a, item.h, item.k)}`; else { quadraticFeedback.textContent = quadraticModeIndex === 0 ? '힌트: (x-h)² 형태에서 같은 거리에 있는 두 x값을 찾아보세요.' : '힌트: 꼭짓점 (h, k)이면 y=(x-h)²+k, 아래로 열리면 앞에 -를 붙여요.'; quadraticHintButton.textContent = '📖 답지'; quadraticHintButton.dataset.answerShown = 'true'; } });
+    quadraticSkipButton.addEventListener('click', nextQuadraticLevel);
+
+    function drawInverseBoard(k = null) {
+      const item = inverseLevels[inverseLevel]; let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      svg += `<circle class="gem-point" cx="${item.x}" cy="${-item.y}" r=".12"/><text class="gem-spark" x="${item.x}" y="${-item.y}">✦</text>`;
+      if (k !== null) { let left = '', right = ''; for (let x = -4; x <= -.1; x += .05) left += `${left ? 'L' : 'M'} ${x.toFixed(2)} ${(-k / x).toFixed(2)} `; for (let x = .1; x <= 4; x += .05) right += `${right ? 'L' : 'M'} ${x.toFixed(2)} ${(-k / x).toFixed(2)} `; svg += `<path class="graph-line" d="${left}" fill="none"/><path class="graph-line" d="${right}" fill="none"/>`; }
+      inverseBoard.innerHTML = svg;
+    }
+
+    function parseInverse(value) {
+      const clean = value.toLowerCase().replace(/[−–]/g, '-').replace(/\s/g, '').replace(/\*/g, '').replace(/^f\(x\)=/, '').replace(/^y=/, '');
+      if (/^[+-]?\d*\.?\d+$/.test(clean)) return Number(clean);
+      const match = clean.match(/^([+-]?\d*\.?\d*)\/x$/); if (!match || match[1] === '' || match[1] === '+') return match ? 1 : null;
+      return match[1] === '-' ? -1 : Number(match[1]);
+    }
+
+    function loadInverseLevel() {
+      const item = inverseLevels[inverseLevel]; inverseInput.value = ''; inverseTargetText.textContent = `(${item.x}, ${item.y})`; inverseProgressText.textContent = `${inverseLevel + 1} / 12`; inverseProgressBar.style.width = `${(inverseLevel + 1) / 12 * 100}%`; inverseFeedback.className = 'feedback'; inverseFeedback.textContent = '식을 입력하고 그래프를 그려보세요.'; inverseNextButton.classList.remove('visible'); drawInverseBoard(); inverseInput.focus();
+      inverseHintButton.textContent = '💡 힌트'; inverseHintButton.dataset.answerShown = '';
+    }
+
+    inverseForm.addEventListener('submit', event => {
+      event.preventDefault(); const k = parseInverse(inverseInput.value); const item = inverseLevels[inverseLevel];
+      if (k === null || Number.isNaN(k)) { inverseFeedback.className = 'feedback bad'; inverseFeedback.textContent = '식 모양을 확인해보세요. 예: y=8/x 또는 8/x'; return; }
+      drawInverseBoard(k);
+      if (Math.abs(k / item.x - item.y) < 1e-9) { inverseFeedback.className = 'feedback good'; inverseFeedback.textContent = `정답! 반비례 그래프가 (${item.x}, ${item.y})의 보석에 닿았어요 ✨`; if (inverseLevel === inverseLevels.length - 1) inverseCompletion.classList.add('visible'); else inverseNextButton.classList.add('visible'); }
+      else { inverseFeedback.className = 'feedback bad'; inverseFeedback.textContent = 'k = x × y를 다시 계산해보세요.'; }
+    });
+
+    stage5.addEventListener('click', () => { stages.classList.remove('visible'); stage5Play.classList.add('visible'); inverseLevel = 0; loadInverseLevel(); stage5Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages5.addEventListener('click', () => { stage5Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    inverseNextButton.addEventListener('click', () => { inverseLevel++; loadInverseLevel(); });
+    inverseHintButton.addEventListener('click', () => { const item = inverseLevels[inverseLevel]; inverseFeedback.className = 'feedback'; if (inverseHintButton.dataset.answerShown) inverseFeedback.textContent = `답지: y=${item.x * item.y}/x`; else { inverseFeedback.textContent = `힌트: k = x × y = ${item.x} × ${item.y}로 계산해보세요.`; inverseHintButton.textContent = '📖 답지'; inverseHintButton.dataset.answerShown = 'true'; } });
+    inverseSkipButton.addEventListener('click', () => { if (inverseLevel < inverseLevels.length - 1) { inverseLevel++; loadInverseLevel(); } else { inverseCompletion.classList.add('visible'); inverseFeedback.textContent = '12문제를 모두 완료했어요!'; inverseSkipButton.disabled = true; } });
+
+    function drawDualBoard(line = null, inverse = null) {
+      const item = dualLevels[dualLevel]; let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      svg += `<circle class="gem-point gem-linear" cx="${item.lx}" cy="${-item.ly}" r=".12"/><text class="gem-spark" x="${item.lx}" y="${-item.ly}">✦</text>`;
+      svg += `<circle class="gem-point gem-inverse" cx="${item.ix}" cy="${-item.iy}" r=".12"/><text class="gem-spark" x="${item.ix}" y="${-item.iy}">✦</text>`;
+      if (line) svg += `<line class="graph-line" x1="-4" y1="${-(line.a * -4 + line.b)}" x2="4" y2="${-(line.a * 4 + line.b)}"/>`;
+      if (inverse !== null) { let left = '', right = ''; for (let x = -4; x <= -.1; x += .05) left += `${left ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; for (let x = .1; x <= 4; x += .05) right += `${right ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; svg += `<path class="graph-line graph-inverse" d="${left}" fill="none"/><path class="graph-line graph-inverse" d="${right}" fill="none"/>`; }
+      dualBoard.innerHTML = svg;
+    }
+
+    function loadDualLevel() {
+      const item = dualLevels[dualLevel]; dualLinearInput.value = ''; dualInverseInput.value = ''; dualFeedback.className = 'feedback'; dualFeedback.textContent = '두 식을 입력하고 그래프를 그려보세요.'; dualNextButton.classList.remove('visible'); dualHintButton.textContent = '💡 힌트'; dualHintButton.dataset.answerShown = ''; dualProgressText.textContent = `${dualLevel + 1} / 14`; dualProgressBar.style.width = `${(dualLevel + 1) / 14 * 100}%`; dualLinearTarget.textContent = `(${item.lx}, ${item.ly})`; dualInverseTarget.textContent = `(${item.ix}, ${item.iy})`; drawDualBoard(); dualLinearInput.focus();
+    }
+
+    dualForm.addEventListener('submit', event => {
+      event.preventDefault(); const item = dualLevels[dualLevel]; const line = parseFormula(dualLinearInput.value); const inverse = parseInverse(dualInverseInput.value);
+      if (!line || inverse === null || Number.isNaN(inverse)) { dualFeedback.className = 'feedback bad'; dualFeedback.textContent = '두 식의 모양을 확인해보세요. 예: y=2x+1, y=6/x'; return; }
+      drawDualBoard(line, inverse); const lineOk = Math.abs(line.a * item.lx + line.b - item.ly) < 1e-9; const inverseOk = Math.abs(inverse / item.ix - item.iy) < 1e-9;
+      if (lineOk && inverseOk) { dualFeedback.className = 'feedback good'; dualFeedback.textContent = '정답! 두 그래프가 모두 보석에 닿았어요 ✨'; if (dualLevel === dualLevels.length - 1) dualCompletion.classList.add('visible'); else dualNextButton.classList.add('visible'); }
+      else if (!lineOk && !inverseOk) { dualFeedback.className = 'feedback bad'; dualFeedback.textContent = '두 그래프 모두 목표 좌표를 다시 확인해보세요.'; }
+      else if (!lineOk) { dualFeedback.className = 'feedback bad'; dualFeedback.textContent = '일차함수가 빨간 보석을 지나지 않았어요.'; }
+      else { dualFeedback.className = 'feedback bad'; dualFeedback.textContent = '반비례 그래프가 초록 보석을 지나지 않았어요.'; }
+    });
+
+    dualHintButton.addEventListener('click', () => { const item = dualLevels[dualLevel]; dualFeedback.className = 'feedback'; if (dualHintButton.dataset.answerShown) dualFeedback.textContent = `답지: y=${item.a === 1 ? '' : item.a === -1 ? '-' : item.a}x${item.b > 0 ? `+${item.b}` : item.b < 0 ? item.b : ''}, y=${item.ix * item.iy}/x`; else { dualFeedback.textContent = `힌트: 일차함수는 두 번째 좌표에서 b를 찾고, 반비례는 k=x×y로 구해보세요.`; dualHintButton.textContent = '📖 답지'; dualHintButton.dataset.answerShown = 'true'; } });
+
+    function nextDualLevel() { if (dualLevel < dualLevels.length - 1) { dualLevel++; loadDualLevel(); } else { dualCompletion.classList.add('visible'); dualFeedback.className = 'feedback good'; dualFeedback.textContent = '14문제를 모두 완료했어요!'; dualSkipButton.disabled = true; } }
+    dualSkipButton.addEventListener('click', nextDualLevel);
+    dualNextButton.addEventListener('click', nextDualLevel);
+    stage6.addEventListener('click', () => { stages.classList.remove('visible'); stage6Play.classList.add('visible'); dualLevel = 0; loadDualLevel(); stage6Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages6.addEventListener('click', () => { stage6Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+    function drawQuadDualBoard(quadratic = null, inverse = null) {
+      const item = quadDualLevels[quadDualLevel]; let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      svg += `<circle class="gem-point gem-linear" cx="${item.qx}" cy="${-item.qy}" r=".12"/><text class="gem-spark" x="${item.qx}" y="${-item.qy}">✦</text><circle class="gem-point gem-inverse" cx="${item.ix}" cy="${-item.iy}" r=".12"/><text class="gem-spark" x="${item.ix}" y="${-item.iy}">✦</text>`;
+      if (quadratic) { let path = ''; for (let x = -4; x <= 4; x += .1) { const y = quadratic.a * (x - quadratic.h) ** 2 + quadratic.k; path += `${path ? 'L' : 'M'} ${x.toFixed(2)} ${(-y).toFixed(2)} `; } svg += `<path class="graph-line" d="${path}" fill="none"/>`; }
+      if (inverse !== null) { let left = '', right = ''; for (let x = -4; x <= -.1; x += .05) left += `${left ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; for (let x = .1; x <= 4; x += .05) right += `${right ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; svg += `<path class="graph-line graph-inverse" d="${left}" fill="none"/><path class="graph-line graph-inverse" d="${right}" fill="none"/>`; }
+      quadDualBoard.innerHTML = svg;
+    }
+
+    function loadQuadDualLevel() {
+      const item = quadDualLevels[quadDualLevel]; quadDualQuadraticInput.value = ''; quadDualInverseInput.value = ''; quadDualFeedback.className = 'feedback'; quadDualFeedback.textContent = '두 식을 입력하고 그래프를 그려보세요.'; quadDualNextButton.classList.remove('visible'); quadDualHintButton.textContent = '💡 힌트'; quadDualHintButton.dataset.answerShown = ''; quadDualProgressText.textContent = `${quadDualLevel + 1} / 14`; quadDualProgressBar.style.width = `${(quadDualLevel + 1) / 14 * 100}%`; quadDualQuadraticTarget.textContent = `(${item.qx}, ${item.qy})`; quadDualInverseTarget.textContent = `(${item.ix}, ${item.iy})`; drawQuadDualBoard(); quadDualQuadraticInput.focus();
+    }
+
+    quadDualForm.addEventListener('submit', event => {
+      event.preventDefault(); const item = quadDualLevels[quadDualLevel]; const quadratic = parseQuadratic(quadDualQuadraticInput.value); const inverse = parseInverse(quadDualInverseInput.value);
+      if (!quadratic || inverse === null || Number.isNaN(inverse)) { quadDualFeedback.className = 'feedback bad'; quadDualFeedback.textContent = '두 식의 모양을 확인해보세요. 예: y=(x-1)^2+1, y=6/x'; return; }
+      drawQuadDualBoard(quadratic, inverse); const quadraticOk = Math.abs(quadratic.a * (item.qx - quadratic.h) ** 2 + quadratic.k - item.qy) < 1e-9; const inverseOk = Math.abs(inverse / item.ix - item.iy) < 1e-9;
+      if (quadraticOk && inverseOk) { quadDualFeedback.className = 'feedback good'; quadDualFeedback.textContent = '정답! 두 그래프가 모두 보석에 닿았어요 ✨'; if (quadDualLevel === quadDualLevels.length - 1) quadDualCompletion.classList.add('visible'); else quadDualNextButton.classList.add('visible'); }
+      else if (!quadraticOk && !inverseOk) { quadDualFeedback.className = 'feedback bad'; quadDualFeedback.textContent = '두 그래프 모두 목표 좌표를 다시 확인해보세요.'; }
+      else if (!quadraticOk) { quadDualFeedback.className = 'feedback bad'; quadDualFeedback.textContent = '이차함수가 빨간 보석을 지나지 않았어요.'; }
+      else { quadDualFeedback.className = 'feedback bad'; quadDualFeedback.textContent = '반비례 그래프가 초록 보석을 지나지 않았어요.'; }
+    });
+
+    quadDualHintButton.addEventListener('click', () => { const item = quadDualLevels[quadDualLevel]; quadDualFeedback.className = 'feedback'; if (quadDualHintButton.dataset.answerShown) quadDualFeedback.textContent = `답지: y=${quadraticText(item.a, item.h, item.k)}, y=${item.ix * item.iy}/x`; else { quadDualFeedback.textContent = '힌트: 이차함수는 보석 좌표를 식에 넣고, 반비례는 k=x×y로 계산해보세요.'; quadDualHintButton.textContent = '📖 답지'; quadDualHintButton.dataset.answerShown = 'true'; } });
+    function nextQuadDualLevel() { if (quadDualLevel < quadDualLevels.length - 1) { quadDualLevel++; loadQuadDualLevel(); } else { quadDualCompletion.classList.add('visible'); quadDualFeedback.className = 'feedback good'; quadDualFeedback.textContent = '14문제를 모두 완료했어요!'; quadDualSkipButton.disabled = true; } }
+    quadDualSkipButton.addEventListener('click', nextQuadDualLevel);
+    quadDualNextButton.addEventListener('click', nextQuadDualLevel);
+    stage7.addEventListener('click', () => { stages.classList.remove('visible'); stage7Play.classList.add('visible'); quadDualLevel = 0; loadQuadDualLevel(); stage7Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages7.addEventListener('click', () => { stage7Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+    function drawMasterBoard(line = null, quadratic = null, inverse = null) {
+      const item = masterLevels[masterLevel]; let svg = '';
+      for (let i = -4; i <= 4; i++) { svg += `<line class="graph-grid" x1="${i}" y1="-4" x2="${i}" y2="4"/><line class="graph-grid" x1="-4" y1="${i}" x2="4" y2="${i}"/>`; }
+      svg += '<line class="graph-axis" x1="-4" y1="0" x2="4" y2="0"/><line class="graph-axis" x1="0" y1="-4" x2="0" y2="4"/>';
+      const targets = item.type === 'dual' ? [{ x: item.lx, y: item.ly, className: 'gem-linear' }, { x: item.ix, y: item.iy, className: 'gem-inverse' }] : [{ x: item.x, y: item.y, className: 'gem-point' }];
+      targets.forEach(target => { svg += `<circle class="gem-point ${target.className}" cx="${target.x}" cy="${-target.y}" r=".12"/><text class="gem-spark" x="${target.x}" y="${-target.y}">✦</text>`; });
+      if (line) svg += `<line class="graph-line" x1="-4" y1="${-(line.a * -4 + line.b)}" x2="4" y2="${-(line.a * 4 + line.b)}"/>`;
+      if (quadratic) { let path = ''; for (let x = -4; x <= 4; x += .1) { const y = quadratic.a * (x - quadratic.h) ** 2 + quadratic.k; path += `${path ? 'L' : 'M'} ${x.toFixed(2)} ${(-y).toFixed(2)} `; } svg += `<path class="graph-line" d="${path}" fill="none"/>`; }
+      if (inverse !== null) { let left = '', right = ''; for (let x = -4; x <= -.1; x += .05) left += `${left ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; for (let x = .1; x <= 4; x += .05) right += `${right ? 'L' : 'M'} ${x.toFixed(2)} ${(-inverse / x).toFixed(2)} `; svg += `<path class="graph-line graph-inverse" d="${left}" fill="none"/><path class="graph-line graph-inverse" d="${right}" fill="none"/>`; }
+      masterBoard.innerHTML = svg;
+    }
+
+    function loadMasterLevel() {
+      const item = masterLevels[masterLevel]; masterInput.value = ''; masterSecondInput.value = ''; masterFeedback.className = 'feedback'; masterFeedback.textContent = '식을 입력하고 그래프를 그려보세요.'; masterNextButton.classList.remove('visible'); masterHintButton.textContent = '💡 힌트'; masterHintButton.dataset.answerShown = ''; masterProgressText.textContent = `${masterLevel + 1} / 30`; masterProgressBar.style.width = `${(masterLevel + 1) / 30 * 100}%`; masterDualInputs.classList.toggle('visible', item.type === 'dual');
+      const labels = { linear: '일차함수', inverse: '반비례 함수', quadratic: '이차함수', dual: '일차함수 + 반비례' }; masterMode.textContent = labels[item.type]; masterQuestion.innerHTML = item.type === 'dual' ? '빨간 보석과 초록 보석을<br />각각 지나가게 해보세요.' : '좌표를 직접 읽고<br />보석을 지나는 식을 입력하세요.'; masterInputLabel.textContent = item.type === 'linear' ? '일차함수 식' : item.type === 'inverse' ? '반비례 식' : item.type === 'quadratic' ? '이차함수 식' : '일차함수 식'; masterInput.placeholder = item.type === 'linear' ? '예: y=x+2' : item.type === 'inverse' ? '예: y=6/x' : '예: y=(x-1)^2+1'; masterHintText.textContent = item.type === 'dual' ? '두 보석의 위치를 읽고 두 식을 각각 세워보세요.' : '보석의 위치를 좌표평면에서 직접 읽어보세요.'; drawMasterBoard(); masterInput.focus();
+    }
+
+    masterForm.addEventListener('submit', event => {
+      event.preventDefault(); const item = masterLevels[masterLevel]; let line = null, quadratic = null, inverse = null, valid = true, success = false;
+      if (item.type === 'linear') { line = parseFormula(masterInput.value); valid = !!line; success = valid && Math.abs(line.a * item.x + line.b - item.y) < 1e-9; }
+      if (item.type === 'inverse') { inverse = parseInverse(masterInput.value); valid = inverse !== null && !Number.isNaN(inverse); success = valid && Math.abs(inverse / item.x - item.y) < 1e-9; }
+      if (item.type === 'quadratic') { quadratic = parseQuadratic(masterInput.value); valid = !!quadratic; success = valid && Math.abs(quadratic.a * (item.x - quadratic.h) ** 2 + quadratic.k - item.y) < 1e-9; }
+      if (item.type === 'dual') { line = parseFormula(masterInput.value); inverse = parseInverse(masterSecondInput.value); valid = !!line && inverse !== null && !Number.isNaN(inverse); success = valid && Math.abs(line.a * item.lx + line.b - item.ly) < 1e-9 && Math.abs(inverse / item.ix - item.iy) < 1e-9; }
+      if (!valid) { masterFeedback.className = 'feedback bad'; masterFeedback.textContent = '입력한 식의 모양을 확인해보세요.'; return; }
+      drawMasterBoard(line, quadratic, inverse);
+      if (success) { masterFeedback.className = 'feedback good'; masterFeedback.textContent = '정답! 보석을 정확히 찾았어요 ✨'; if (masterLevel === masterLevels.length - 1) masterCompletion.classList.add('visible'); else masterNextButton.classList.add('visible'); }
+      else { masterFeedback.className = 'feedback bad'; masterFeedback.textContent = '그래프가 보석을 지나지 않았어요. 좌표를 다시 읽어보세요.'; }
+    });
+
+    masterHintButton.addEventListener('click', () => { const item = masterLevels[masterLevel]; masterFeedback.className = 'feedback'; if (masterHintButton.dataset.answerShown) { if (item.type === 'linear') masterFeedback.textContent = `답지: y=${item.a === 1 ? '' : item.a === -1 ? '-' : item.a}x${item.b > 0 ? `+${item.b}` : item.b < 0 ? item.b : ''}`; if (item.type === 'inverse') masterFeedback.textContent = `답지: y=${item.x * item.y}/x`; if (item.type === 'quadratic') masterFeedback.textContent = `답지: y=${quadraticText(item.a, item.h, item.k)}`; if (item.type === 'dual') masterFeedback.textContent = `답지: y=${item.a === 1 ? '' : item.a === -1 ? '-' : item.a}x${item.b > 0 ? `+${item.b}` : item.b < 0 ? item.b : ''}, y=${item.ix * item.iy}/x`; } else { masterFeedback.textContent = '힌트: 보석의 가로·세로 좌표를 읽고, 해당 함수의 규칙에 맞춰 식을 세워보세요.'; masterHintButton.textContent = '📖 답지'; masterHintButton.dataset.answerShown = 'true'; } });
+    function nextMasterLevel() { if (masterLevel < masterLevels.length - 1) { masterLevel++; loadMasterLevel(); } else { masterCompletion.classList.add('visible'); masterFeedback.className = 'feedback good'; masterFeedback.textContent = '30문제를 모두 완료했어요! CHAPTER 1 마스터 🎉'; masterSkipButton.disabled = true; } }
+    masterSkipButton.addEventListener('click', nextMasterLevel);
+    masterNextButton.addEventListener('click', nextMasterLevel);
+    stage8.addEventListener('click', () => { stages.classList.remove('visible'); stage8Play.classList.add('visible'); masterLevel = 0; loadMasterLevel(); stage8Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages8.addEventListener('click', () => { stage8Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    // ponytail: 10 fixed beginner levels keep the learning loop obvious; add generated levels when content grows.
+    const levels = [
+      { fn: 'f(x) = x + 1', x: 1, y: 2 }, { fn: 'f(x) = x + 2', x: 0, y: 2 },
+      { fn: 'f(x) = x + 1', x: 2, y: 3 }, { fn: 'f(x) = x - 1', x: 1, y: 0 },
+      { fn: 'f(x) = x + 2', x: 1, y: 3 }, { fn: 'f(x) = x - 2', x: 2, y: 0 },
+      { fn: 'f(x) = x + 1', x: -1, y: 0 }, { fn: 'f(x) = x + 2', x: -1, y: 1 },
+      { fn: 'f(x) = x - 1', x: 2, y: 1 }, { fn: 'f(x) = x + 2', x: 2, y: 4 }
+    ];
+    let level = 0;
+
+    function drawBoard() {
+      board.innerHTML = '';
+      for (let y = 4; y >= -4; y--) for (let x = -4; x <= 4; x++) {
+        const point = document.createElement('button');
+        point.className = 'point' + (x === 0 ? ' axis-y' : '') + (y === 0 ? ' axis-x' : '');
+        point.type = 'button'; point.setAttribute('aria-label', `(${x}, ${y})`);
+        point.addEventListener('click', () => choosePoint(point, x, y));
+        board.appendChild(point);
+      }
+    }
+
+    function loadLevel() {
+      const item = levels[level];
+      pointHintButton.textContent = '💡 힌트'; pointHintButton.dataset.answerShown = '';
+      formula.textContent = item.fn;
+      hint.innerHTML = `힌트: x = ${item.x}일 때, y는 얼마일까요?<br />식을 천천히 계산한 뒤 좌표를 눌러보세요.`;
+      targetHint.textContent = `보석의 x좌표: x = ${item.x}`;
+      progressText.textContent = `${level + 1} / 10`;
+      progressBar.style.width = `${(level + 1) * 10}%`;
+      feedback.className = 'feedback'; feedback.textContent = '좌표평면에서 정답이라고 생각하는 점을 눌러보세요.';
+      nextButton.classList.remove('visible'); board.querySelectorAll('.point').forEach(point => { point.disabled = false; point.classList.remove('gem-found'); });
+    }
+
+    function choosePoint(point, x, y) {
+      const item = levels[level];
+      if (x === item.x && y === item.y) {
+        point.classList.add('gem-found'); board.querySelectorAll('.point').forEach(cell => cell.disabled = true);
+        feedback.className = 'feedback good'; feedback.textContent = `정답이에요! (${x}, ${y})에서 보석을 찾았어요 ✨`;
+        if (level === levels.length - 1) completion.classList.add('visible'); else nextButton.classList.add('visible');
+      } else { feedback.className = 'feedback bad'; feedback.textContent = `아쉬워요! (${x}, ${y})는 정답이 아니에요. x와 y를 다시 계산해볼까요?`; }
+    }
+
+    function nextPointLevel() { if (level < levels.length - 1) { level++; loadLevel(); } else { completion.classList.add('visible'); feedback.className = 'feedback good'; feedback.textContent = '10문제를 모두 완료했어요!'; pointSkipButton.disabled = true; } }
+    pointHintButton.addEventListener('click', () => { const item = levels[level]; feedback.className = 'feedback'; if (pointHintButton.dataset.answerShown) feedback.textContent = `답지: 보석 좌표는 (${item.x}, ${item.y})`; else { feedback.textContent = `힌트: ${item.fn}에 x = ${item.x}를 넣고 y를 계산해보세요.`; pointHintButton.textContent = '📖 답지'; pointHintButton.dataset.answerShown = 'true'; } });
+    pointSkipButton.addEventListener('click', nextPointLevel);
+
+    stage1.addEventListener('click', () => { stages.classList.remove('visible'); stage1Play.classList.add('visible'); drawBoard(); loadLevel(); stage1Play.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    backToStages.addEventListener('click', () => { stage1Play.classList.remove('visible'); stages.classList.add('visible'); stages.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    nextButton.addEventListener('click', nextPointLevel);
+    startButton.addEventListener('click', () => {
+      stages.classList.add('visible');
+      stages.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      startButton.textContent = '스테이지 다시 보기 ↑';
+    });
+  </script>
+</body>
+</html>
